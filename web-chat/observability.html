@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Observability · Drop Ship</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/observability.css">
+  <script type="module" src="/observability.js"></script>
+</head>
+<body class="observability">
+  <header class="ops-header">
+    <div class="ops-shell ops-header-inner">
+      <a class="ops-brand" href="/"><span class="mark" aria-hidden="true"></span> Drop Ship</a>
+      <a class="ops-chat-link" href="/">Open chat <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="ops-shell ops-main">
+    <section class="ops-intro" aria-labelledby="page-title">
+      <div><h1 id="page-title">Agent observability</h1><p>Follow a chat turn from the API to the agent and its lookup tool.</p></div>
+      <div class="ops-controls">
+        <label for="window">Time window</label>
+        <select id="window"><option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option></select>
+        <button type="button" id="refresh">Refresh</button>
+      </div>
+    </section>
+    <p id="summary-error" role="alert" class="ops-error" hidden></p>
+    <div class="ops-filter" id="conversation-filter" hidden>
+      <span id="conversation-filter-label"></span><button type="button" id="clear-filter">Clear filter</button>
+    </div>
+    <section class="ops-metrics" aria-label="Chat metrics">
+      <article><span>Chat requests</span><strong id="turn-count">—</strong></article>
+      <article><span>Error rate</span><strong id="error-rate">—</strong></article>
+      <article><span>Median latency</span><strong id="p50">—</strong></article>
+      <article><span>95th percentile</span><strong id="p95">—</strong></article>
+    </section>
+    <section class="ops-panel ops-lookups" aria-labelledby="mcp-title">
+      <div class="ops-panel-heading"><h2 id="mcp-title">MCP activity</h2><p>Tool calls observed by App Server for the selected turns.</p></div>
+      <div class="ops-table-wrap"><table>
+        <thead><tr><th scope="col">Calls</th><th scope="col">Matched</th><th scope="col">No matches</th><th scope="col">Errors</th><th scope="col">Other outcomes</th><th scope="col">Turns without MCP</th></tr></thead>
+        <tbody id="mcp-activity"><tr><td colspan="6">Loading activity…</td></tr></tbody>
+      </table></div>
+    </section>
+    <div class="ops-columns">
+      <section class="ops-panel" aria-labelledby="recent-title">
+        <div class="ops-panel-heading"><h2 id="recent-title">Recent turns</h2><p>Pick a request to inspect its timeline.</p></div>
+        <p class="ops-empty" id="turns-empty">Loading requests…</p>
+        <ul class="ops-turn-list" id="turn-list" hidden></ul>
+      </section>
+      <section class="ops-panel" aria-labelledby="trace-title">
+        <div class="ops-panel-heading"><h2 id="trace-title">Turn timeline</h2>
+          <form class="ops-find" id="find-turn">
+            <label class="visually-hidden" for="request-id">Find a turn by request ID</label>
+            <input id="request-id" type="text" placeholder="Paste a request ID" spellcheck="false" maxlength="32" required pattern="[0-9a-fA-F]{32}">
+            <button type="submit">Find</button>
+          </form>
+        </div>
+        <p class="ops-empty" id="trace-empty">Select a turn or paste the <code>X-Request-ID</code> from the browser’s Network tab.</p>
+        <div class="ops-trace" id="trace" hidden></div>
+      </section>
+    </div>
+    <section class="ops-panel ops-lookups" aria-labelledby="lookup-title">
+      <div class="ops-panel-heading"><h2 id="lookup-title">MCP service metrics</h2><p>Measurements sent directly by the running MCP service. These cover every conversation in the time window.</p></div>
+      <div class="ops-table-wrap"><table>
+        <thead><tr><th scope="col">Source</th><th scope="col">Samples</th><th scope="col">No matches</th><th scope="col">Errors</th><th scope="col">Median</th><th scope="col">P95</th></tr></thead>
+        <tbody id="lookup-rows"></tbody>
+      </table></div>
+    </section>
+  </main>
+</body>
+</html>

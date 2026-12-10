@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Drop-ship MCP (fixtures)",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "program": "${workspaceFolder}/oracle-mcp/server.py",
+      "args": [
+        "--fixture"
+      ],
+      "console": "integratedTerminal"
+    }
+  ]
+}

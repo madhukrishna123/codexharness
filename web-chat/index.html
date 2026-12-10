@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drop Ship Chat</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/chat.js"></script>
+</head>
+<body>
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar" aria-label="Chat history">
+      <div class="brand"><span class="mark" aria-hidden="true"></span><span>Drop Ship</span></div>
+      <button type="button" id="new-chat" class="new-chat"><span aria-hidden="true">＋</span> New chat</button>
+      <section class="history" aria-label="Recent chats">
+        <h2>Recent chats</h2>
+        <ul id="history"></ul>
+      </section>
+      <div class="sidebar-links">
+        <a class="api-link" href="/observability" target="_blank" rel="noopener">Observability <span aria-hidden="true">↗</span></a>
+        <a class="api-link" href="/docs" target="_blank" rel="noopener">API documentation <span aria-hidden="true">↗</span></a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <button class="menu-button" id="menu" type="button" aria-label="Toggle chat history" aria-controls="sidebar" aria-expanded="false">☰</button>
+          <span id="chat-title">New conversation</span>
+        </div>
+        <span class="connection" id="connection" role="status"><span aria-hidden="true"></span> <span id="connection-text">Connecting</span></span>
+      </header>
+
+      <div class="chat-body" id="chat-body">
+        <section class="welcome" id="welcome" aria-labelledby="welcome-title">
+          <div class="welcome-mark" aria-hidden="true"><span class="mark"></span></div>
+          <h1 id="welcome-title">Trace a drop-ship order</h1>
+          <p>Look up a sales order, purchase order, or shipment notice and follow it through fulfillment.</p>
+          <div class="suggestions" aria-label="Start a lookup">
+            <button type="button" data-prompt="Look up sales order "><strong>Sales order</strong><span>Check fulfillment lines <span aria-hidden="true">↗</span></span></button>
+            <button type="button" data-prompt="Look up purchase order "><strong>Purchase order</strong><span>Find linked sales orders <span aria-hidden="true">↗</span></span></button>
+            <button type="button" data-prompt="Look up ASN "><strong>Shipment notice</strong><span>Trace an ASN <span aria-hidden="true">↗</span></span></button>
+          </div>
+        </section>
+        <section class="transcript" id="transcript" role="log" aria-live="polite" aria-label="Conversation" hidden></section>
+      </div>
+
+      <div class="composer-area">
+        <form class="composer" id="composer">
+          <label class="visually-hidden" for="question">Ask about an order or shipment</label>
+          <textarea id="question" rows="2" maxlength="8000" placeholder="Ask about an order or shipment…" required></textarea>
+          <button class="send-button" type="submit" id="send" disabled>Send <span aria-hidden="true">↑</span></button>
+        </form>
+        <div class="composer-footer"><span>Read-only order lookups</span><span>Enter to send · Shift+Enter for a new line</span></div>
+      </div>
+    </main>
+  </div>
+  <dialog class="delete-dialog" id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+    <h2 id="delete-title">Delete chat?</h2>
+    <p id="delete-description"></p>
+    <p class="delete-error" id="delete-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" id="cancel-delete" autofocus>Cancel</button>
+      <button type="button" id="confirm-delete">Delete chat</button>
+    </div>
+  </dialog>
+</body>
+</html>

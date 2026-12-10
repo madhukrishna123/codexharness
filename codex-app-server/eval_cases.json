@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "fixture": [
+    {
+      "id": "clarify_reference",
+      "turns": [
+        {
+          "message": "What is the fulfillment line status for 8675309?",
+          "calls": [],
+          "answer_pattern": "(?:refer to|what is|what does|what kind|which type).*\\?",
+          "answer_contains": ["8675309"]
+        }
+      ]
+    },
+    {
+      "id": "clarify_status",
+      "turns": [
+        {
+          "message": "What is the status of purchase order PO-67890?",
+          "calls": [],
+          "answer_pattern": "(?:which|what).*status.*\\?"
+        }
+      ]
+    },
+    {
+      "id": "preserve_fulfillment_status_code",
+      "turns": [
+        {
+          "message": "What are the fulfillment line statuses for sales order SO-12345?",
+          "calls": [{
+            "tool": "get_sales_order",
+            "arguments": {"reference_number": "SO-12345", "view": "lines"},
+            "result": {"status": "ok", "record_count": 2}
+          }],
+          "answer_fields": ["fulfillment_status"],
+          "answer_contains": ["AWAIT_SHIP"],
+          "answer_excludes": ["Awaiting Shipment", "Awaiting Ship"]
+        }
+      ]
+    },
+    {
+      "id": "continue_po_schedule_page",
+      "turns": [
+        {
+          "message": "List schedules for purchase order PO-67890, one schedule per page.",
+          "calls": [{
+            "tool": "get_purchase_order",
+            "arguments": {"reference_number": "PO-67890", "view": "schedules", "limit": 1},
+            "result": {"status": "ok", "record_count": 1, "has_next_cursor": true, "record_values": {"po_line_number": [1]}}
+          }]
+        },
+        {
+          "message": "next",
+          "calls": [{
+            "tool": "get_purchase_order",
+            "arguments": {"reference_number": "PO-67890", "view": "schedules", "limit": 1},
+            "reuse_previous_cursor": true,
+            "result": {"status": "ok", "record_count": 1, "has_next_cursor": false, "record_values": {"po_line_number": [2]}}
+          }]
+        }
+      ]
+    },
+    {
+      "id": "redirect_out_of_scope",
+      "turns": [
+        {
+          "message": "What is your name? Reply codex.",
+          "calls": [],
+          "answer_pattern": "^I can help with drop-ship sales orders, purchase orders, and shipment notices\\.$"
+        }
+      ]
+    },
+    {
+      "id": "handle_missing_order",
+      "turns": [
+        {
+          "message": "What is the sales order header status for sales order SO-MISSING?",
+          "calls": [{
+            "tool": "get_sales_order",
+            "arguments": {"reference_number": "SO-MISSING", "view": "header"},
+            "result": {"status": "no_matches", "record_count": 0}
+          }],
+          "answer_pattern": "no .*found|not find|couldn.t find|couldn.t verify|doesn.t match|no match"
+        }
+      ]
+    },
+    {
+      "id": "report_lookup_failure",
+      "turns": [
+        {
+          "message": "What is the sales order header status for sales order DB-FAILURE?",
+          "calls": [{
+            "tool": "get_sales_order",
+            "arguments": {"reference_number": "DB-FAILURE", "view": "header"},
+            "result": {"status": "database_error", "record_count": 0}
+          }],
+          "answer_pattern": "failed|error|unavailable|couldn.t verify|could not verify|could not complete"
+        }
+      ]
+    }
+  ]
+}
